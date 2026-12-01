@@ -1,0 +1,5 @@
+# Keep LF endings everywhere so shell/python scripts run in Linux/WSL even when
+# the repo is cloned on Windows.
+* text=auto eol=lf
+*.sh text eol=lf
+*.py text eol=lf

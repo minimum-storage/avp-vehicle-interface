@@ -1,0 +1,19 @@
+vehicle_interface:
+  ros__parameters:
+    can_interface: vcan0
+    max_steer_rad: 0.6
+    max_speed_mps: 5.0
+    cmd_timeout_s: 0.2
+    feedback_timeout_s: 0.5
+    send_rate_hz: 50.0
+
+mock_vehicle:
+  ros__parameters:
+    can_interface: vcan0
+    wheelbase_m: 1.69            # roughly a Renault Twizy
+    max_steer_rate_rad_s: 0.6
+    steer_time_constant_s: 0.15
+    default_accel_mps2: 1.0
+    max_accel_mps2: 3.0
+    stopped_threshold_mps: 0.05
+    cmd_timeout_s: 0.3
