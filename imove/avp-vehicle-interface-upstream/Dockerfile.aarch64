@@ -1,0 +1,55 @@
+# Dockerfile per build imove-v3 su arm64 (Jetson Orin NX / JetPack 6.x)
+#
+# Target: Ubuntu 22.04 aarch64 / ROS 2 Humble
+# Uso:
+#   docker buildx build --platform linux/arm64 \
+#     -t avp_v3_aarch64:latest \
+#     -f Dockerfile.aarch64 .
+#
+# Estrai il binario compilato:
+#   docker create --name avp_v3_tmp avp_v3_aarch64:latest
+#   docker cp avp_v3_tmp:/opt/avp_v3/lib/avp_vehicle_interface/vehicle_interface_node ./
+#   docker rm avp_v3_tmp
+#   file vehicle_interface_node
+#   # atteso: ELF 64-bit LSB pie executable, ARM aarch64
+
+ARG PLATFORM=linux/arm64
+FROM --platform=${PLATFORM} ros:humble-ros-base-jammy
+
+# Installa dipendenze ROS 2 Humble + librerie CAN
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    cmake \
+    ros-humble-autoware-auto-control-msgs \
+    ros-humble-autoware-auto-vehicle-msgs \
+    can-utils \
+    iproute2 \
+    python3-colcon-common-extensions \
+    python3-rosdep \
+  && rm -rf /var/lib/apt/lists/*
+
+# Workaround per autoware_control_msgs (nome pacchetto Humble 2024)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ros-humble-autoware-control-msgs \
+    ros-humble-autoware-vehicle-msgs \
+  || true && rm -rf /var/lib/apt/lists/*
+
+# Copia il workspace
+WORKDIR /ws
+COPY . /ws/src/avp-vehicle-interface/
+
+# Build
+RUN /bin/bash -c "source /opt/ros/humble/setup.bash && \
+    cd /ws && \
+    colcon build \
+      --merge-install \
+      --cmake-args -DCMAKE_BUILD_TYPE=Release \
+      --install-base /opt/avp_v3"
+
+# Verifica ELF aarch64
+RUN file /opt/avp_v3/lib/avp_vehicle_interface/vehicle_interface_node
+
+# Entry point
+COPY scripts/run_v3_node.sh /run_v3_node.sh
+RUN chmod +x /run_v3_node.sh
+CMD ["/run_v3_node.sh"]
