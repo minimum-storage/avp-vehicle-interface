@@ -1,0 +1,41 @@
+# iMOVE V3 — Vehicle Interface parameters
+# Branch: imove-v3   Fase F v4–v6, Fase G v4
+#
+# Confidence: BASSA — parametri da meccanica.py (ipotesi di calcolo)
+# Fonte: meccanica.py + meccanica.json (Fase B, corpus iMOVE)
+# Data: 2026-12-19
+
+vehicle_interface:
+  ros__parameters:
+    can_interface: vcan0            # su Jetson: can0 (hardware CAN-FD)
+    max_steer_rad: 0.698            # ±40° (meccanica.py STEER_MAX, BASSA)
+    max_speed_mps: 8.33             # 30 km/h ODD limit
+    cmd_timeout_s: 0.05             # 50 ms = kWatchdogMs (stringe rispetto a upstream 200 ms)
+    feedback_timeout_s: 0.1         # 100 ms (più stretto: status MCU ogni 10 ms)
+    send_rate_hz: 50.0              # 20 ms period per 0x113 watchdog
+
+    # V3 frame IDs (CAN-FD esteso)
+    steer_cmd_id:   0x110
+    brake_cmd_id:   0x111
+    speed_cmd_id:   0x112
+    drivemode_id:   0x113
+    steer_fb_id:    0x210
+    brake_fb_id:    0x211
+    speed_fb_id:    0x212
+
+    # Limiti fisici V3 (meccanica.py, BASSA)
+    max_brake_bar: 100.0            # 0–100 bar frame; MCU clamps at 80 bar op.
+    max_accel_mps2: 2.99
+    max_decel_mps2: 8.83            # 0.90 g
+
+mock_vehicle:
+  ros__parameters:
+    can_interface: vcan0
+    wheelbase_m: 1.95               # V3 (meccanica.py L_WB, BASSA vs Twizy 1.69)
+    max_steer_rate_rad_s: 0.6
+    steer_time_constant_s: 0.15
+    default_accel_mps2: 1.0
+    max_accel_mps2: 2.99
+    max_brake_bar: 100.0
+    stopped_threshold_mps: 0.05
+    cmd_timeout_s: 0.05             # = watchdog 50 ms
